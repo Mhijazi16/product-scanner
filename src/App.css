@@ -1,0 +1,121 @@
+@import url('https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;500;600;700&family=Geist+Mono:wght@400;500&display=swap');
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --primary: #0A6B3F;
+  --primary-ink: #FFFFFF;
+  --primary-soft: #E3F0E8;
+  --primary-deep: #07452A;
+
+  --accent: #F4C24B;
+  --warn: #C84A2C;
+
+  --bg: #FBFAF6;
+  --bg-elev: #FFFFFF;
+  --bg-sunk: #F2EFE8;
+  --ink: #0F1411;
+  --ink-soft: #5B6660;
+  --ink-faint: #98A19C;
+  --line: rgba(15, 20, 17, 0.08);
+  --line-strong: rgba(15, 20, 17, 0.14);
+
+  --radius-s: 10px;
+  --radius-m: 16px;
+  --radius-l: 24px;
+  --radius-xl: 32px;
+
+  --font-sans: 'Cairo', -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+  --font-display: 'Cairo', system-ui, sans-serif;
+  --font-mono: 'Geist Mono', ui-monospace, monospace;
+
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+html, body, #root {
+  height: 100%;
+  width: 100%;
+  overflow: hidden;
+}
+
+body {
+  font-family: var(--font-sans);
+  color: var(--ink);
+  background: var(--bg);
+  -webkit-font-smoothing: antialiased;
+  direction: rtl;
+  letter-spacing: -0.01em;
+}
+
+.eyebrow {
+  font-family: var(--font-sans);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+}
+
+.display { font-family: var(--font-display); letter-spacing: -0.02em; font-weight: 500; }
+.mono { font-family: var(--font-mono); }
+.tnum { font-variant-numeric: tabular-nums; }
+
+.prod {
+  width: 100%;
+  height: 100%;
+  border-radius: inherit;
+  position: relative;
+  overflow: hidden;
+  container-type: size;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background:
+    radial-gradient(120% 90% at 30% 20%,
+      oklch(0.96 0.03 var(--h, 140)) 0%,
+      oklch(0.86 0.07 var(--h, 140)) 60%,
+      oklch(0.78 0.08 var(--h, 140)) 100%);
+}
+
+.prod .prod-initial {
+  font-family: var(--font-display);
+  font-size: 52cqh;
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: -0.04em;
+  color: oklch(0.30 0.10 var(--h, 140));
+  position: relative;
+  z-index: 1;
+}
+
+.card {
+  background: var(--bg-elev);
+  border-radius: var(--radius-m);
+  border: 0.5px solid var(--line);
+}
+
+.cta {
+  display: flex; align-items: center; justify-content: center;
+  gap: 8px;
+  background: var(--primary);
+  color: var(--primary-ink);
+  font-family: var(--font-sans);
+  font-weight: 600;
+  font-size: 16px;
+  letter-spacing: -0.01em;
+  height: 52px;
+  border-radius: 26px;
+  border: 0;
+  width: 100%;
+  cursor: pointer;
+}
+
+#scanner-feed { overflow: hidden; }
+#scanner-feed video {
+  width: 100% !important;
+  height: 100% !important;
+  object-fit: cover !important;
+  border: none !important;
+}
+#scanner-feed img { display: none; }
