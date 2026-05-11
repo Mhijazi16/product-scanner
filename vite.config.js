@@ -7,7 +7,7 @@ export default defineConfig({
     allowedHosts: ['good-lion.slim.show'],
   },
   optimizeDeps: {
-    include: ['barcode-detector/ponyfill', 'zxing-wasm'],
+    include: ['lit-clay.slim.show'],
   },
   plugins: [
     react(),
@@ -30,7 +30,7 @@ export default defineConfig({
         ],
       },
       workbox: {
-        globPatterns: ['**/*.{js,css,html,json,svg,png}'],
+        globPatterns: ['**/*.{js,css,html,json,svg,png,wasm}'],
         maximumFileSizeToCacheInBytes: 6 * 1024 * 1024,
       },
     }),

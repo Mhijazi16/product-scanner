@@ -3,6 +3,7 @@ let BarcodeDetector;
 const loadDetector = async () => {
   if (!BarcodeDetector) {
     const mod = await import('barcode-detector/ponyfill');
+    mod.setZXingModuleOverrides({ locateFile: () => '/zxing_reader.wasm' });
     BarcodeDetector = mod.BarcodeDetector;
   }
   return BarcodeDetector;
@@ -94,36 +95,57 @@ export default function Scanner({ onProductFound, scannedProduct, onDismiss }) {
         fpsCountRef.current = 0;
       }, 1000);
 
-      const canvas = document.createElement('canvas');
-      const ctx = canvas.getContext('2d', { willReadFrequently: true });
+      // cropped canvas — only scan the center region where the overlay is
+      const cropCanvas = document.createElement('canvas');
+      const cropCtx = cropCanvas.getContext('2d', { willReadFrequently: true });
+
       let frameCount = 0;
       let totalDetections = 0;
+      let lastDetectTime = 0;
+      let pendingBarcode = null; // for 2-read confirmation
+      const SCAN_INTERVAL = 100; // ~10 scans/sec
 
-      const scan = async () => {
+      const scan = () => {
         if (!videoRef.current || video.readyState < 2) {
           rafRef.current = requestAnimationFrame(scan);
           return;
         }
 
-        if (!processingRef.current) {
-          canvas.width = video.videoWidth;
-          canvas.height = video.videoHeight;
-          ctx.drawImage(video, 0, 0);
-          frameCount++;
-          fpsCountRef.current++;
+        const now = performance.now();
+        if (now - lastDetectTime < SCAN_INTERVAL || processingRef.current) {
+          rafRef.current = requestAnimationFrame(scan);
+          return;
+        }
+        lastDetectTime = now;
 
-          try {
-            const results = await detectorRef.current.detect(canvas);
+        // crop center 65% width, 50% height — where barcodes actually are
+        const vw = video.videoWidth;
+        const vh = video.videoHeight;
+        const cw = Math.round(vw * 0.65);
+        const ch = Math.round(vh * 0.50);
+        const cx = Math.round((vw - cw) / 2);
+        const cy = Math.round((vh - ch) / 2);
 
-            if (frameCount % 30 === 0) {
-              updateDebug({ framesScanned: frameCount, detectionsTotal: totalDetections });
-            }
+        cropCanvas.width = cw;
+        cropCanvas.height = ch;
+        cropCtx.drawImage(video, cx, cy, cw, ch, 0, 0, cw, ch);
+        frameCount++;
+        fpsCountRef.current++;
 
-            if (results.length > 0 && !processingRef.current) {
+        detectorRef.current.detect(cropCanvas).then(results => {
+          if (frameCount % 10 === 0) {
+            updateDebug({ framesScanned: frameCount, detectionsTotal: totalDetections });
+          }
+
+          if (results.length > 0 && !processingRef.current) {
+            const barcode = results[0].rawValue;
+            const format = results[0].format || '?';
+            totalDetections++;
+
+            // 2-read confirmation: same barcode twice in a row = accept
+            if (pendingBarcode === barcode) {
               processingRef.current = true;
-              totalDetections++;
-              const barcode = results[0].rawValue;
-              const format = results[0].format || '?';
+              pendingBarcode = null;
 
               updateDebug({
                 state: 'looking-up',
@@ -150,11 +172,18 @@ export default function Scanner({ onProductFound, scannedProduct, onDismiss }) {
                   updateDebug({ state: 'scanning' });
                 }, 2000);
               }
+            } else {
+              // first read — store and wait for confirmation
+              pendingBarcode = barcode;
+              updateDebug({ state: 'detected', lastBarcode: barcode, lastFormat: format });
             }
-          } catch (err) {
-            updateDebug({ lastError: err.message || String(err) });
+          } else {
+            // no barcode in this frame — reset pending after a miss
+            pendingBarcode = null;
           }
-        }
+        }).catch(err => {
+          updateDebug({ lastError: err.message || String(err) });
+        });
 
         rafRef.current = requestAnimationFrame(scan);
       };
@@ -182,7 +211,7 @@ export default function Scanner({ onProductFound, scannedProduct, onDismiss }) {
     'loading-wasm': '#F59E0B',
     'camera-starting': '#F59E0B',
     'scanning': '#3B82F6',
-    'detected': '#8B5CF6',
+    'detected': '#A855F7',
     'looking-up': '#F59E0B',
     'found': '#22C55E',
     'not-found': '#EF4444',
@@ -194,7 +223,7 @@ export default function Scanner({ onProductFound, scannedProduct, onDismiss }) {
     'loading-wasm': 'تحميل محرك المسح',
     'camera-starting': 'تشغيل الكاميرا',
     'scanning': 'يبحث عن باركود',
-    'detected': 'تم الكشف',
+    'detected': 'تم الكشف · جاري التأكيد',
     'looking-up': 'جاري البحث',
     'found': 'تم العثور على المنتج',
     'not-found': 'غير موجود في القاعدة',
@@ -311,15 +340,6 @@ export default function Scanner({ onProductFound, scannedProduct, onDismiss }) {
           <ProductSheet product={scannedProduct} onClose={handleDismiss} />
         </Suspense>
       )}
-    </div>
-  );
-}
-
-function DebugRow({ label, value, color, span }) {
-  return (
-    <div style={span ? { gridColumn: '1 / -1' } : undefined}>
-      <span style={{ color: '#888', marginRight: 6 }}>{label}</span>
-      <span style={{ color: color || '#fff' }}>{value}</span>
     </div>
   );
 }
