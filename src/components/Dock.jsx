@@ -14,8 +14,18 @@ export default function Dock({ active, onNavigate }) {
       WebkitBackdropFilter: 'blur(20px) saturate(180%)',
       zIndex: 60, direction: 'rtl',
     }}>
-      <DockItem icon={<ScanIcon />} label="مسح" active={active === 'scanner'} onClick={() => onNavigate('scanner')} />
-      <DockItem icon={<HistoryIcon />} label="السجل" active={active === 'history'} onClick={() => onNavigate('history')} />
+      <DockItem
+        icon={<ScanIcon animate={active === 'scanner'} />}
+        label="مسح"
+        active={active === 'scanner'}
+        onClick={() => onNavigate('scanner')}
+      />
+      <DockItem
+        icon={<HistoryIcon animate={active === 'history'} />}
+        label="السجل"
+        active={active === 'history'}
+        onClick={() => onNavigate('history')}
+      />
     </div>
   );
 }
@@ -31,6 +41,7 @@ function DockItem({ icon, label, active, onClick }) {
       fontSize: 14, fontWeight: 500,
       fontFamily: 'var(--font-sans)',
       cursor: 'pointer',
+      transition: 'background 0.25s ease, color 0.25s ease',
     }}>
       {icon}
       <span>{label}</span>

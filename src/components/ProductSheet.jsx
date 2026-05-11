@@ -1,4 +1,4 @@
-import { CheckIcon, CloseIcon, ShareIcon } from './Icons';
+import { CheckIcon, CloseIcon } from './Icons';
 import ProductCard from './ProductCard';
 
 export default function ProductSheet({ product, onClose }) {
@@ -6,23 +6,17 @@ export default function ProductSheet({ product, onClose }) {
   const whole = Math.floor(price);
   const fraction = (price % 1).toFixed(2).slice(1);
   const symbol = currency === 'ILS' ? '₪' : currency === 'JOD' ? 'د.ا' : currency;
-  const shortBarcode = barcode.length > 8
-    ? barcode.slice(0, 4) + '·' + barcode.slice(-4)
-    : barcode;
 
   return (
     <>
-      <div
-        onClick={onClose}
-        style={{
-          position: 'absolute', inset: 0, zIndex: 50,
-          background: 'rgba(0,0,0,0.48)',
-          backdropFilter: 'blur(3px)',
-          WebkitBackdropFilter: 'blur(3px)',
-        }}
-      />
+      <div className="fade-in" onClick={onClose} style={{
+        position: 'absolute', inset: 0, zIndex: 50,
+        background: 'rgba(0,0,0,0.55)',
+        backdropFilter: 'blur(8px)',
+        WebkitBackdropFilter: 'blur(8px)',
+      }} />
 
-      <div dir="rtl" style={{
+      <div dir="rtl" className="sheet-slide-up" style={{
         position: 'absolute', left: 0, right: 0, bottom: 0,
         maxHeight: '82%',
         background: 'var(--bg)',
@@ -31,88 +25,126 @@ export default function ProductSheet({ product, onClose }) {
         borderTopRightRadius: 28,
         zIndex: 55,
         overflow: 'hidden',
-        boxShadow: '0 -20px 50px rgba(0,0,0,0.35)',
+        boxShadow: '0 -16px 60px rgba(0,0,0,0.3)',
         fontFamily: 'var(--font-sans)',
-        letterSpacing: '-0.01em',
         display: 'flex', flexDirection: 'column',
       }}>
-        <div style={{ display: 'flex', justifyContent: 'center', paddingTop: 10 }}>
+        {/* handle */}
+        <div style={{ display: 'flex', justifyContent: 'center', paddingTop: 10, paddingBottom: 4 }}>
           <div style={{ width: 38, height: 4, borderRadius: 2, background: 'var(--line-strong)' }} />
         </div>
 
-        <div style={{
+        {/* header */}
+        <div className="stagger-1" style={{
           display: 'flex', alignItems: 'center', justifyContent: 'space-between',
-          padding: '12px 14px 0', direction: 'rtl',
+          padding: '8px 16px 0', direction: 'rtl',
         }}>
-          <CircleBtn onClick={onClose}><CloseIcon /></CircleBtn>
-          <div style={{
+          <CircleBtn onClick={onClose}><CloseIcon size={18} /></CircleBtn>
+          <div className="badge-pop" style={{
             display: 'flex', alignItems: 'center', gap: 6,
+            background: 'var(--primary-soft)',
+            padding: '6px 14px',
+            borderRadius: 99,
             color: 'var(--primary)',
             fontSize: 11, fontWeight: 600,
           }}>
             <CheckIcon />
             <span>تم التعرف عليه</span>
-            <span className="mono" style={{
-              color: 'var(--ink-faint)', fontSize: 10.5,
-              letterSpacing: 0.04, marginRight: 4,
-            }}>{shortBarcode}</span>
           </div>
-          <CircleBtn><ShareIcon /></CircleBtn>
         </div>
 
-        <div style={{ flex: 1, overflow: 'auto', padding: '14px 18px 100px' }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 12, direction: 'rtl' }}>
+        {/* scrollable content */}
+        <div style={{ flex: 1, overflow: 'auto', padding: '18px 18px 110px' }}>
+          {/* product identity */}
+          <div className="stagger-2" style={{
+            display: 'flex', alignItems: 'center', gap: 14, direction: 'rtl',
+          }}>
             <div style={{
-              width: 56, height: 56, borderRadius: 14, overflow: 'hidden', flexShrink: 0,
+              width: 62, height: 62, borderRadius: 16, overflow: 'hidden', flexShrink: 0,
               border: '0.5px solid var(--line)',
+              boxShadow: '0 4px 12px rgba(0,0,0,0.06)',
             }}>
               <ProductCard name={name} />
             </div>
             <div style={{ flex: 1, minWidth: 0 }}>
-              <div className="eyebrow" style={{ fontSize: 10 }}>{code}</div>
               <div className="display" style={{
-                fontSize: 17, lineHeight: 1.25, marginTop: 3,
-                fontWeight: 600, letterSpacing: '-0.02em',
+                fontSize: 18, lineHeight: 1.3, fontWeight: 600,
+                letterSpacing: '-0.02em',
               }}>{name}</div>
+              <div style={{
+                display: 'flex', alignItems: 'center', gap: 6, marginTop: 5,
+                fontSize: 11.5, color: 'var(--ink-soft)',
+              }}>
+                <span className="mono">{code}</span>
+                <span style={{ opacity: 0.4 }}>·</span>
+                <span className="mono">{barcode}</span>
+              </div>
             </div>
           </div>
 
-          <div style={{
-            marginTop: 18,
-            background: 'var(--bg-sunk)',
+          {/* price hero */}
+          <div className="stagger-3" style={{
+            marginTop: 20,
+            background: 'linear-gradient(145deg, var(--primary-deep) 0%, var(--primary) 100%)',
             borderRadius: 'var(--radius-l)',
-            padding: '20px 20px 18px',
+            padding: '24px 24px 22px',
+            color: '#fff',
+            position: 'relative',
+            overflow: 'hidden',
           }}>
-            <div className="eyebrow" style={{ fontSize: 10 }}>السعر · {uom}</div>
-            <div style={{ display: 'flex', alignItems: 'baseline', gap: 8, marginTop: 6, direction: 'rtl' }}>
-              <div className="display tnum" style={{
-                fontSize: 56, lineHeight: 1, fontWeight: 700,
+            <div style={{
+              position: 'absolute', top: -40, left: -40,
+              width: 140, height: 140, borderRadius: '50%',
+              background: 'rgba(255,255,255,0.06)',
+            }} />
+            <div style={{
+              position: 'absolute', bottom: -20, right: -20,
+              width: 80, height: 80, borderRadius: '50%',
+              background: 'rgba(255,255,255,0.04)',
+            }} />
+            <div className="eyebrow" style={{ fontSize: 10, color: 'rgba(255,255,255,0.65)', letterSpacing: '0.14em' }}>
+              السعر · {uom}
+            </div>
+            <div style={{ display: 'flex', alignItems: 'baseline', gap: 8, marginTop: 8, direction: 'rtl', position: 'relative' }}>
+              <div className="display tnum price-pop" style={{
+                fontSize: 54, lineHeight: 1, fontWeight: 700,
                 letterSpacing: '-0.04em',
               }}>
-                {whole}<span style={{ fontSize: 32, color: 'var(--ink-soft)' }}>{fraction}</span>
+                {whole}<span style={{ fontSize: 30, color: 'rgba(255,255,255,0.55)' }}>{fraction}</span>
               </div>
-              <div style={{ fontSize: 22, fontWeight: 600, color: 'var(--ink-soft)' }}>{symbol}</div>
+              <div style={{ fontSize: 22, fontWeight: 600, color: 'rgba(255,255,255,0.6)' }}>{symbol}</div>
             </div>
           </div>
 
-          <div style={{ marginTop: 18 }}>
-            <InfoRow
-              icon={<span className="mono" style={{ fontSize: 11, fontWeight: 600 }}>#</span>}
-              title={barcode}
-              meta="الباركود"
-            />
+          {/* barcode info */}
+          <div className="stagger-4" style={{
+            marginTop: 16,
+            display: 'flex', alignItems: 'center', gap: 14,
+            padding: '14px 4px', direction: 'rtl',
+          }}>
+            <div style={{
+              width: 38, height: 38, borderRadius: 11,
+              background: 'var(--bg-sunk)', color: 'var(--ink)',
+              display: 'flex', alignItems: 'center', justifyContent: 'center',
+              flexShrink: 0, fontSize: 13, fontWeight: 700,
+            }}>
+              <span className="mono">#</span>
+            </div>
+            <div style={{ flex: 1, minWidth: 0 }}>
+              <div className="mono" style={{ fontSize: 13.5, fontWeight: 600 }}>{barcode}</div>
+              <div style={{ fontSize: 11.5, color: 'var(--ink-soft)', marginTop: 2 }}>الباركود</div>
+            </div>
           </div>
         </div>
 
-        <div style={{
+        {/* CTA */}
+        <div className="stagger-4" style={{
           position: 'absolute', left: 0, right: 0, bottom: 0,
           padding: `14px 16px calc(18px + var(--safe-bottom))`,
           background: 'linear-gradient(180deg, transparent, var(--bg) 30%)',
           direction: 'rtl',
         }}>
-          <button className="cta" onClick={onClose}>
-            إغلاق
-          </button>
+          <button className="cta" onClick={onClose}>إغلاق</button>
         </div>
       </div>
     </>
@@ -126,26 +158,8 @@ function CircleBtn({ children, onClick }) {
       background: 'var(--bg-elev)', border: '0.5px solid var(--line)',
       display: 'flex', alignItems: 'center', justifyContent: 'center',
       color: 'var(--ink)', cursor: 'pointer', padding: 0,
+      boxShadow: '0 2px 8px rgba(0,0,0,0.04)',
+      transition: 'transform 0.15s ease',
     }}>{children}</button>
-  );
-}
-
-function InfoRow({ icon, title, meta }) {
-  return (
-    <div style={{
-      display: 'flex', alignItems: 'center', gap: 14,
-      padding: '14px 4px', direction: 'rtl',
-    }}>
-      <div style={{
-        width: 36, height: 36, borderRadius: 10,
-        background: 'var(--bg-sunk)', color: 'var(--ink)',
-        display: 'flex', alignItems: 'center', justifyContent: 'center',
-        flexShrink: 0,
-      }}>{icon}</div>
-      <div style={{ flex: 1, minWidth: 0 }}>
-        <div className="mono" style={{ fontSize: 13.5, fontWeight: 600 }}>{title}</div>
-        <div style={{ fontSize: 11.5, color: 'var(--ink-soft)', marginTop: 2 }}>{meta}</div>
-      </div>
-    </div>
   );
 }

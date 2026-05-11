@@ -1,14 +1,15 @@
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 import { VitePWA } from 'vite-plugin-pwa';
-import basicSsl from '@vitejs/plugin-basic-ssl';
 
 export default defineConfig({
   server: {
-    allowedHosts: ['nice-lark.slim.show', 'performing-pdt-harry-cottage.trycloudflare.com'],
+    allowedHosts: ['good-lion.slim.show'],
+  },
+  optimizeDeps: {
+    include: ['barcode-detector/ponyfill', 'zxing-wasm'],
   },
   plugins: [
-    basicSsl(),
     react(),
     VitePWA({
       registerType: 'autoUpdate',
@@ -19,7 +20,7 @@ export default defineConfig({
         description: 'امسح أي باركود في المول واحصل على السعر فوراً',
         dir: 'rtl',
         lang: 'ar',
-        theme_color: '#0A6B3F',
+        theme_color: '#D97706',
         background_color: '#FBFAF6',
         display: 'standalone',
         orientation: 'portrait',

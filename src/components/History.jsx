@@ -56,7 +56,7 @@ export default function History() {
             placeholder="ابحث في المسوحات والعلامات…"
             style={{
               flex: 1, border: 'none', background: 'none', outline: 'none',
-              fontSize: 14, fontFamily: 'var(--font-sans)', color: 'var(--ink)',
+              fontSize: 16, fontFamily: 'var(--font-sans)', color: 'var(--ink)',
               direction: 'rtl',
             }}
           />
