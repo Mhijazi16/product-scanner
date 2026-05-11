@@ -1,2 +1,5 @@
 import { createRoot } from 'react-dom/client';
-createRoot(document.getElementById('root')).render(<div>ممر</div>);
+import App from './App';
+import './App.css';
+
+createRoot(document.getElementById('root')).render(<App />);
