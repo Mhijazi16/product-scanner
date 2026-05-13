@@ -1,0 +1,16 @@
+{
+  "name": "ممر — ماسح المنتجات",
+  "short_name": "ممر",
+  "description": "امسح أي باركود في المول واحصل على السعر فوراً",
+  "dir": "rtl",
+  "lang": "ar",
+  "theme_color": "#16A34A",
+  "background_color": "#FBFAF6",
+  "display": "standalone",
+  "orientation": "portrait",
+  "start_url": "/",
+  "icons": [
+    { "src": "/favicon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" },
+    { "src": "/favicon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "maskable" }
+  ]
+}
