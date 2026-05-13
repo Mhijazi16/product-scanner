@@ -1,3 +1,63 @@
-export default function Home() {
-  return null;
+'use client';
+
+import { useState, useCallback, useEffect } from 'react';
+import Scanner from '../components/Scanner';
+import Dock from '../components/Dock';
+import { setProducts } from '../lib/lookup';
+import { syncData, getCachedProducts, getCachedSales } from '../lib/data-sync';
+
+export default function ScannerPage() {
+  const [scannedProduct, setScannedProduct] = useState(null);
+  const [sales, setSales] = useState({});
+  const [ready, setReady] = useState(false);
+
+  useEffect(() => {
+    const cached = getCachedProducts();
+    const cachedSales = getCachedSales();
+    if (cached) {
+      setProducts(cached);
+      setSales(cachedSales);
+      setReady(true);
+    }
+
+    syncData().then(({ products, sales: freshSales }) => {
+      if (products) {
+        setProducts(products);
+        if (freshSales) setSales(freshSales);
+        setReady(true);
+      }
+    });
+  }, []);
+
+  if (!ready) {
+    return (
+      <div style={{
+        height: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center',
+        background: '#000', color: '#fff', fontFamily: 'var(--font-sans)',
+      }}>
+        <div style={{ textAlign: 'center' }}>
+          <div style={{
+            width: 36, height: 36, margin: '0 auto 16px',
+            border: '3px solid rgba(255,255,255,0.2)',
+            borderTopColor: 'var(--primary)',
+            borderRadius: '50%',
+            animation: 'aisle-spin 0.7s linear infinite',
+          }} />
+          <div>جاري تحميل البيانات...</div>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div style={{ position: 'fixed', inset: 0, overflow: 'hidden' }}>
+      <Scanner
+        onProductFound={setScannedProduct}
+        scannedProduct={scannedProduct}
+        onDismiss={() => setScannedProduct(null)}
+        sales={sales}
+      />
+      {!scannedProduct && <Dock />}
+    </div>
+  );
 }
