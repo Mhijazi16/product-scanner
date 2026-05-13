@@ -1,9 +1,12 @@
+'use client';
+
 import { useState, useMemo } from 'react';
 import { getHistory, groupByDate, clearHistory } from '../lib/history';
 import { SearchIcon } from './Icons';
 import ProductCard from './ProductCard';
+import SaleBanner from './SaleBanner';
 
-export default function History() {
+export default function History({ sales, products }) {
   const [history, setHistory] = useState(getHistory);
   const [query, setQuery] = useState('');
 
@@ -25,9 +28,23 @@ export default function History() {
   };
 
   const formatGroupTotal = (items) => {
-    const total = items.reduce((s, i) => s + i.price, 0);
+    const total = items.reduce((s, i) => s + (i.salePrice ?? i.price), 0);
     return `${items.length} عناصر · ${total.toFixed(2)} ₪`;
   };
+
+  const saleItems = useMemo(() => {
+    if (!sales || !products) return [];
+    return Object.entries(sales)
+      .filter(([, v]) => v.onSale)
+      .map(([barcode, sale]) => {
+        const p = products[barcode];
+        if (!p) return null;
+        return { barcode, name: p.n, price: p.p, salePrice: sale.salePrice, currency: p.r };
+      })
+      .filter(Boolean)
+      .sort((a, b) => (sales[b.barcode].featuredAt || 0) - (sales[a.barcode].featuredAt || 0))
+      .slice(0, 10);
+  }, [sales, products]);
 
   return (
     <div dir="rtl" style={{
@@ -41,6 +58,10 @@ export default function History() {
           margin: '6px 0 0', letterSpacing: '-0.02em', lineHeight: 1.1,
         }}>المسوحات الأخيرة</h1>
       </div>
+
+      {saleItems.length > 0 && (
+        <SaleBanner items={saleItems} />
+      )}
 
       <div style={{ padding: '14px 16px 0' }}>
         <div style={{
@@ -109,7 +130,7 @@ export default function History() {
                     </div>
                     <div style={{ textAlign: 'left', flexShrink: 0 }}>
                       <div className="display tnum" style={{ fontSize: 15, lineHeight: 1, fontWeight: 500 }}>
-                        {scan.price.toFixed(2)}
+                        {(scan.salePrice ?? scan.price).toFixed(2)}
                       </div>
                       <div style={{ fontSize: 10, color: 'var(--ink-faint)', marginTop: 3 }}>
                         {scan.currency === 'ILS' ? '₪' : scan.currency === 'JOD' ? 'د.ا' : scan.currency}

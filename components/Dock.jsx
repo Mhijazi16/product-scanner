@@ -1,9 +1,15 @@
-import { ScanIcon, HistoryIcon } from './Icons';
+'use client';
 
-export default function Dock({ active, onNavigate }) {
+import { usePathname, useRouter } from 'next/navigation';
+import { ScanIcon, HistoryIcon, TagIcon } from './Icons';
+
+export default function Dock() {
+  const pathname = usePathname();
+  const router = useRouter();
+
   return (
     <div style={{
-      position: 'absolute', bottom: `calc(28px + var(--safe-bottom))`, left: '50%',
+      position: 'fixed', bottom: `calc(28px + var(--safe-bottom))`, left: '50%',
       transform: 'translateX(-50%)',
       display: 'flex', gap: 4, padding: 5,
       borderRadius: 99,
@@ -15,16 +21,22 @@ export default function Dock({ active, onNavigate }) {
       zIndex: 60, direction: 'rtl',
     }}>
       <DockItem
-        icon={<ScanIcon animate={active === 'scanner'} />}
+        icon={<ScanIcon animate={pathname === '/'} />}
         label="مسح"
-        active={active === 'scanner'}
-        onClick={() => onNavigate('scanner')}
+        active={pathname === '/'}
+        onClick={() => router.push('/')}
       />
       <DockItem
-        icon={<HistoryIcon animate={active === 'history'} />}
+        icon={<TagIcon />}
+        label="عروض"
+        active={pathname === '/sales'}
+        onClick={() => router.push('/sales')}
+      />
+      <DockItem
+        icon={<HistoryIcon animate={pathname === '/history'} />}
         label="السجل"
-        active={active === 'history'}
-        onClick={() => onNavigate('history')}
+        active={pathname === '/history'}
+        onClick={() => router.push('/history')}
       />
     </div>
   );

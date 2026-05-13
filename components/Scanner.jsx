@@ -1,3 +1,5 @@
+'use client';
+
 import { useEffect, useRef, useState, useCallback, lazy, Suspense } from 'react';
 let BarcodeDetector;
 const loadDetector = async () => {
@@ -14,7 +16,7 @@ import { CloseIcon, BoltIcon } from './Icons';
 
 const ProductSheet = lazy(() => import('./ProductSheet'));
 
-export default function Scanner({ onProductFound, scannedProduct, onDismiss }) {
+export default function Scanner({ onProductFound, scannedProduct, onDismiss, sales }) {
   const videoRef = useRef(null);
   const streamRef = useRef(null);
   const detectorRef = useRef(null);
@@ -25,7 +27,7 @@ export default function Scanner({ onProductFound, scannedProduct, onDismiss }) {
   const [notFound, setNotFound] = useState(null);
   const [loading, setLoading] = useState(false);
   const [debug, setDebug] = useState({
-    state: 'init',       // init | loading-wasm | camera-starting | scanning | detected | looking-up | found | not-found | error
+    state: 'init',
     fps: 0,
     resolution: '',
     framesScanned: 0,
@@ -95,15 +97,14 @@ export default function Scanner({ onProductFound, scannedProduct, onDismiss }) {
         fpsCountRef.current = 0;
       }, 1000);
 
-      // cropped canvas — only scan the center region where the overlay is
       const cropCanvas = document.createElement('canvas');
       const cropCtx = cropCanvas.getContext('2d', { willReadFrequently: true });
 
       let frameCount = 0;
       let totalDetections = 0;
       let lastDetectTime = 0;
-      let pendingBarcode = null; // for 2-read confirmation
-      const SCAN_INTERVAL = 100; // ~10 scans/sec
+      let pendingBarcode = null;
+      const SCAN_INTERVAL = 100;
 
       const scan = () => {
         if (!videoRef.current || video.readyState < 2) {
@@ -118,7 +119,6 @@ export default function Scanner({ onProductFound, scannedProduct, onDismiss }) {
         }
         lastDetectTime = now;
 
-        // crop center 65% width, 50% height — where barcodes actually are
         const vw = video.videoWidth;
         const vh = video.videoHeight;
         const cw = Math.round(vw * 0.65);
@@ -142,7 +142,6 @@ export default function Scanner({ onProductFound, scannedProduct, onDismiss }) {
             const format = results[0].format || '?';
             totalDetections++;
 
-            // 2-read confirmation: same barcode twice in a row = accept
             if (pendingBarcode === barcode) {
               processingRef.current = true;
               pendingBarcode = null;
@@ -156,6 +155,10 @@ export default function Scanner({ onProductFound, scannedProduct, onDismiss }) {
 
               const product = lookupBarcode(barcode);
               if (product) {
+                const saleEntry = sales?.[barcode];
+                if (saleEntry?.onSale && saleEntry.salePrice != null) {
+                  product.salePrice = saleEntry.salePrice;
+                }
                 updateDebug({ state: 'found' });
                 setLoading(true);
                 setTimeout(() => {
@@ -173,12 +176,10 @@ export default function Scanner({ onProductFound, scannedProduct, onDismiss }) {
                 }, 2000);
               }
             } else {
-              // first read — store and wait for confirmation
               pendingBarcode = barcode;
               updateDebug({ state: 'detected', lastBarcode: barcode, lastFormat: format });
             }
           } else {
-            // no barcode in this frame — reset pending after a miss
             pendingBarcode = null;
           }
         }).catch(err => {
@@ -193,7 +194,7 @@ export default function Scanner({ onProductFound, scannedProduct, onDismiss }) {
       setError(err.message || 'تعذّر الوصول إلى الكاميرا');
       updateDebug({ state: 'error', lastError: err.message || String(err) });
     }
-  }, [onProductFound, stopCamera, updateDebug]);
+  }, [onProductFound, stopCamera, updateDebug, sales]);
 
   useEffect(() => {
     startCamera();
@@ -247,7 +248,6 @@ export default function Scanner({ onProductFound, scannedProduct, onDismiss }) {
         }}
       />
 
-      {/* top bar */}
       <div style={{
         position: 'absolute', top: `calc(16px + var(--safe-top))`, left: 16, right: 16,
         display: 'flex', alignItems: 'center', justifyContent: 'space-between',
@@ -262,23 +262,20 @@ export default function Scanner({ onProductFound, scannedProduct, onDismiss }) {
           <span style={{
             width: 6, height: 6, borderRadius: 3,
             background: error ? 'var(--warn)' : 'var(--primary)',
-            boxShadow: `0 0 8px ${error ? 'var(--warn)' : 'rgba(217,119,6,0.6)'}`,
+            boxShadow: `0 0 8px ${error ? 'var(--warn)' : 'rgba(22,163,74,0.6)'}`,
           }} />
           <span>{error ? 'الكاميرا متوقفة' : 'ممر · يعمل'}</span>
         </div>
         <GlassPill><BoltIcon /></GlassPill>
       </div>
 
-      {/* scanner overlay */}
       <BarcodeOverlay />
 
-      {/* debug HUD */}
       <div dir="ltr" style={{
         position: 'absolute', bottom: `calc(110px + var(--safe-bottom))`, left: 10, right: 10,
         zIndex: 45, display: 'flex', flexDirection: 'column', gap: 6,
         pointerEvents: 'none',
       }}>
-        {/* state pill */}
         <div style={{
           alignSelf: 'center',
           display: 'flex', alignItems: 'center', gap: 8,
@@ -298,13 +295,10 @@ export default function Scanner({ onProductFound, scannedProduct, onDismiss }) {
             {stateLabels[debug.state] || debug.state}
           </span>
         </div>
-
       </div>
 
-      {/* loading overlay */}
       {loading && <LoadingOverlay />}
 
-      {/* hint text */}
       <div style={{
         position: 'absolute', left: 0, right: 0, top: '62%',
         display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 6,

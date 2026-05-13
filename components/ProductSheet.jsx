@@ -1,10 +1,13 @@
+'use client';
+
 import { CheckIcon, CloseIcon } from './Icons';
 import ProductCard from './ProductCard';
 
 export default function ProductSheet({ product, onClose }) {
-  const { name, price, currency, uom, barcode, code } = product;
-  const whole = Math.floor(price);
-  const fraction = (price % 1).toFixed(2).slice(1);
+  const { name, price, currency, uom, barcode, code, salePrice } = product;
+  const displayPrice = salePrice != null ? salePrice : price;
+  const whole = Math.floor(displayPrice);
+  const fraction = (displayPrice % 1).toFixed(2).slice(1);
   const symbol = currency === 'ILS' ? '₪' : currency === 'JOD' ? 'د.ا' : currency;
 
   return (
@@ -29,12 +32,10 @@ export default function ProductSheet({ product, onClose }) {
         fontFamily: 'var(--font-sans)',
         display: 'flex', flexDirection: 'column',
       }}>
-        {/* handle */}
         <div style={{ display: 'flex', justifyContent: 'center', paddingTop: 10, paddingBottom: 4 }}>
           <div style={{ width: 38, height: 4, borderRadius: 2, background: 'var(--line-strong)' }} />
         </div>
 
-        {/* header */}
         <div className="stagger-1" style={{
           display: 'flex', alignItems: 'center', justifyContent: 'space-between',
           padding: '8px 16px 0', direction: 'rtl',
@@ -53,9 +54,7 @@ export default function ProductSheet({ product, onClose }) {
           </div>
         </div>
 
-        {/* scrollable content */}
         <div style={{ flex: 1, overflow: 'auto', padding: '18px 18px 110px' }}>
-          {/* product identity */}
           <div className="stagger-2" style={{
             display: 'flex', alignItems: 'center', gap: 14, direction: 'rtl',
           }}>
@@ -82,7 +81,6 @@ export default function ProductSheet({ product, onClose }) {
             </div>
           </div>
 
-          {/* price hero */}
           <div className="stagger-3" style={{
             marginTop: 20,
             background: 'linear-gradient(145deg, var(--primary-deep) 0%, var(--primary) 100%)',
@@ -114,9 +112,19 @@ export default function ProductSheet({ product, onClose }) {
               </div>
               <div style={{ fontSize: 22, fontWeight: 600, color: 'rgba(255,255,255,0.6)' }}>{symbol}</div>
             </div>
+            {salePrice != null && (
+              <div style={{ marginTop: 8, display: 'flex', alignItems: 'center', gap: 8 }}>
+                <span style={{ textDecoration: 'line-through', fontSize: 16, color: 'rgba(255,255,255,0.5)' }}>
+                  {price.toFixed(2)}
+                </span>
+                <span style={{
+                  background: 'rgba(255,255,255,0.2)', borderRadius: 6,
+                  padding: '2px 8px', fontSize: 11, fontWeight: 600,
+                }}>تخفيض</span>
+              </div>
+            )}
           </div>
 
-          {/* barcode info */}
           <div className="stagger-4" style={{
             marginTop: 16,
             display: 'flex', alignItems: 'center', gap: 14,
@@ -137,7 +145,6 @@ export default function ProductSheet({ product, onClose }) {
           </div>
         </div>
 
-        {/* CTA */}
         <div className="stagger-4" style={{
           position: 'absolute', left: 0, right: 0, bottom: 0,
           padding: `14px 16px calc(18px + var(--safe-bottom))`,
