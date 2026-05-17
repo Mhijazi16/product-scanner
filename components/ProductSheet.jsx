@@ -105,10 +105,10 @@ export default function ProductSheet({ product, onClose }) {
             </div>
             <div style={{ display: 'flex', alignItems: 'baseline', gap: 8, marginTop: 8, direction: 'rtl', position: 'relative' }}>
               <div className="display tnum price-pop" style={{
-                fontSize: 54, lineHeight: 1, fontWeight: 700,
+                fontSize: 'clamp(36px, 12vw, 54px)', lineHeight: 1, fontWeight: 700,
                 letterSpacing: '-0.04em',
               }}>
-                {whole}<span style={{ fontSize: 30, color: 'rgba(255,255,255,0.55)' }}>{fraction}</span>
+                {whole}<span style={{ fontSize: 'clamp(20px, 7vw, 30px)', color: 'rgba(255,255,255,0.55)' }}>{fraction}</span>
               </div>
               <div style={{ fontSize: 22, fontWeight: 600, color: 'rgba(255,255,255,0.6)' }}>{symbol}</div>
             </div>

@@ -37,7 +37,7 @@ export default function AdminLogin() {
     }}>
       <div style={{ width: '100%', maxWidth: 380 }}>
         <div style={{ textAlign: 'center', marginBottom: 32 }}>
-          <div className="display" style={{ fontSize: 28, fontWeight: 600 }}>ممر</div>
+          <div className="display" style={{ fontSize: 26, fontWeight: 600 }}>بيت المونة</div>
           <div style={{ color: 'var(--ink-soft)', fontSize: 14, marginTop: 4 }}>لوحة التحكم</div>
         </div>
 

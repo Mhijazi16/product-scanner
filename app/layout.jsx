@@ -2,22 +2,23 @@ import './globals.css';
 import Providers from '../components/Providers';
 
 export const metadata = {
-  title: 'ممر',
-  description: 'امسح أي باركود في المول واحصل على السعر فوراً',
+  title: 'بيت المونة',
+  description: 'امسح أي باركود واحصل على السعر فوراً — بيت كل الناس',
   manifest: '/manifest.json',
-  themeColor: '#16A34A',
   appleWebApp: {
     capable: true,
     statusBarStyle: 'black-translucent',
-    title: 'ممر',
+    title: 'بيت المونة',
   },
-  viewport: {
-    width: 'device-width',
-    initialScale: 1,
-    maximumScale: 1,
-    userScalable: false,
-    viewportFit: 'cover',
-  },
+};
+
+export const viewport = {
+  themeColor: '#78A63D',
+  width: 'device-width',
+  initialScale: 1,
+  maximumScale: 1,
+  userScalable: false,
+  viewportFit: 'cover',
 };
 
 export default function RootLayout({ children }) {

@@ -6,4 +6,5 @@ export default withPWA({
 })({
   reactStrictMode: true,
   turbopack: {},
+  allowedDevOrigins: ['numb-fern.slim.show'],
 });

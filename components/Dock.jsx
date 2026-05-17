@@ -1,11 +1,11 @@
 'use client';
 
-import { usePathname, useRouter } from 'next/navigation';
+import Link from 'next/link';
+import { usePathname } from 'next/navigation';
 import { ScanIcon, HistoryIcon, TagIcon } from './Icons';
 
 export default function Dock() {
   const pathname = usePathname();
-  const router = useRouter();
 
   return (
     <div style={{
@@ -21,30 +21,30 @@ export default function Dock() {
       zIndex: 60, direction: 'rtl',
     }}>
       <DockItem
+        href="/"
         icon={<ScanIcon animate={pathname === '/'} />}
         label="مسح"
         active={pathname === '/'}
-        onClick={() => router.push('/')}
       />
       <DockItem
+        href="/sales"
         icon={<TagIcon />}
         label="عروض"
         active={pathname === '/sales'}
-        onClick={() => router.push('/sales')}
       />
       <DockItem
+        href="/history"
         icon={<HistoryIcon animate={pathname === '/history'} />}
         label="السجل"
         active={pathname === '/history'}
-        onClick={() => router.push('/history')}
       />
     </div>
   );
 }
 
-function DockItem({ icon, label, active, onClick }) {
+function DockItem({ href, icon, label, active }) {
   return (
-    <button onClick={onClick} style={{
+    <Link href={href} prefetch style={{
       display: 'flex', alignItems: 'center', gap: 8,
       padding: '11px 18px 11px 20px',
       borderRadius: 99, border: 'none',
@@ -53,10 +53,13 @@ function DockItem({ icon, label, active, onClick }) {
       fontSize: 14, fontWeight: 500,
       fontFamily: 'var(--font-sans)',
       cursor: 'pointer',
+      touchAction: 'manipulation',
+      textDecoration: 'none',
+      WebkitTapHighlightColor: 'transparent',
       transition: 'background 0.25s ease, color 0.25s ease',
     }}>
       {icon}
       <span>{label}</span>
-    </button>
+    </Link>
   );
 }

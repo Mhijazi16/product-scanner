@@ -3,30 +3,43 @@
 import { useState, useCallback, useEffect } from 'react';
 import Scanner from '../components/Scanner';
 import Dock from '../components/Dock';
-import { setProducts } from '../lib/lookup';
+import { setProducts, getProducts } from '../lib/lookup';
 import { syncData, getCachedProducts, getCachedSales } from '../lib/data-sync';
 
 export default function ScannerPage() {
   const [scannedProduct, setScannedProduct] = useState(null);
-  const [sales, setSales] = useState({});
-  const [ready, setReady] = useState(false);
-
-  useEffect(() => {
+  const [sales, setSales] = useState(() => getCachedSales());
+  const [ready, setReady] = useState(() => {
+    if (getProducts()) return true;
     const cached = getCachedProducts();
-    const cachedSales = getCachedSales();
     if (cached) {
       setProducts(cached);
-      setSales(cachedSales);
-      setReady(true);
+      return true;
     }
+    return false;
+  });
 
+  useEffect(() => {
     syncData().then(({ products, sales: freshSales }) => {
       if (products) {
         setProducts(products);
         if (freshSales) setSales(freshSales);
-        setReady(true);
       }
+      setReady(true);
     });
+
+    const onVisible = () => {
+      if (document.visibilityState === 'visible') {
+        syncData().then(({ products, sales: freshSales }) => {
+          if (products) {
+            setProducts(products);
+            if (freshSales) setSales(freshSales);
+          }
+        });
+      }
+    };
+    document.addEventListener('visibilitychange', onVisible);
+    return () => document.removeEventListener('visibilitychange', onVisible);
   }, []);
 
   if (!ready) {

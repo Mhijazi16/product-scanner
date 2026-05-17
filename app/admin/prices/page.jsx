@@ -9,6 +9,7 @@ export default function PricesPage() {
   const [error, setError] = useState('');
   const [search, setSearch] = useState('');
   const [searchResults, setSearchResults] = useState([]);
+  const [searchMeta, setSearchMeta] = useState({ total: 0, page: 1, pages: 0 });
   const [editingBarcode, setEditingBarcode] = useState(null);
   const [editPrice, setEditPrice] = useState('');
 
@@ -35,24 +36,17 @@ export default function PricesPage() {
     }
   };
 
-  const handleSearch = useCallback(async () => {
-    if (!search.trim()) { setSearchResults([]); return; }
+  const doSearch = useCallback(async (page = 1) => {
+    if (!search.trim()) { setSearchResults([]); setSearchMeta({ total: 0, page: 1, pages: 0 }); return; }
     try {
-      const res = await fetch(`/api/data?v=0`);
+      const res = await fetch(`/api/admin/search?q=${encodeURIComponent(search)}&page=${page}&limit=20`);
       const json = await res.json();
-      const products = json.products || {};
-      const q = search.toLowerCase();
-      const results = Object.entries(products)
-        .filter(([barcode, p]) =>
-          p.n.toLowerCase().includes(q) ||
-          barcode.includes(q) ||
-          (p.c || '').toLowerCase().includes(q)
-        )
-        .slice(0, 20)
-        .map(([barcode, p]) => ({ barcode, ...p }));
-      setSearchResults(results);
+      setSearchResults(json.results || []);
+      setSearchMeta({ total: json.total, page: json.page, pages: json.pages });
     } catch {}
   }, [search]);
+
+  const handleSearch = useCallback(() => doSearch(1), [doSearch]);
 
   const handleSavePrice = async (barcode) => {
     const price = parseFloat(editPrice);
@@ -67,7 +61,7 @@ export default function PricesPage() {
     } catch {}
     setEditingBarcode(null);
     setEditPrice('');
-    handleSearch();
+    doSearch(searchMeta.page);
   };
 
   return (
@@ -80,7 +74,7 @@ export default function PricesPage() {
       <div className="card" style={{ padding: 24, marginBottom: 24 }}>
         <div style={{ fontSize: 16, fontWeight: 600, marginBottom: 12 }}>رفع ملف أسعار</div>
         <div style={{ fontSize: 13, color: 'var(--ink-soft)', marginBottom: 16 }}>
-          ارفع ملف Excel (.xls أو .xlsx) لتحديث الأسعار. سيتم تحديث أسعار المنتجات الموجودة فقط.
+          ارفع ملف Excel (.xls أو .xlsx) لتحديث الأسعار. المنتجات الجديدة ستُضاف تلقائياً.
         </div>
         <label style={{
           display: 'inline-flex', alignItems: 'center', gap: 8,
@@ -119,14 +113,9 @@ export default function PricesPage() {
             <div style={{ fontSize: 14, fontWeight: 600, color: 'var(--primary-deep)' }}>
               تم تحديث {result.updated} منتج من أصل {result.total} صف
             </div>
-            {result.notFound.length > 0 && (
-              <div style={{ marginTop: 10, fontSize: 12, color: 'var(--ink-soft)' }}>
-                <div style={{ fontWeight: 600, marginBottom: 4 }}>
-                  لم يتم العثور على ({result.notFound.length}):
-                </div>
-                {result.notFound.map((item, i) => (
-                  <div key={i}>{item.barcode} — {item.name}</div>
-                ))}
+            {result.created > 0 && (
+              <div style={{ marginTop: 8, fontSize: 13, color: 'var(--primary-deep)' }}>
+                تمت إضافة {result.created} منتج جديد
               </div>
             )}
           </div>
@@ -134,14 +123,12 @@ export default function PricesPage() {
       </div>
 
       {/* Manual Search + Edit */}
-      <div className="card" style={{ padding: 24 }}>
+      <div className="card" style={{ padding: '20px 16px' }}>
         <div style={{ fontSize: 16, fontWeight: 600, marginBottom: 12 }}>تعديل سعر يدوي</div>
-        <div style={{
-          display: 'flex', gap: 10, marginBottom: 16,
-        }}>
+        <div style={{ display: 'flex', gap: 8, marginBottom: 16 }}>
           <div style={{
-            flex: 1, display: 'flex', alignItems: 'center', gap: 10,
-            background: 'var(--bg-sunk)', borderRadius: 14, padding: '11px 14px',
+            flex: 1, minWidth: 0, display: 'flex', alignItems: 'center', gap: 8,
+            background: 'var(--bg-sunk)', borderRadius: 14, padding: '11px 12px',
           }}>
             <SearchIcon />
             <input
@@ -151,86 +138,123 @@ export default function PricesPage() {
               onKeyDown={e => e.key === 'Enter' && handleSearch()}
               placeholder="ابحث بالاسم أو الباركود..."
               style={{
-                flex: 1, border: 'none', background: 'none', outline: 'none',
+                flex: 1, minWidth: 0, border: 'none', background: 'none', outline: 'none',
                 fontSize: 15, fontFamily: 'var(--font-sans)', color: 'var(--ink)',
                 direction: 'rtl',
               }}
             />
           </div>
-          <button onClick={handleSearch} className="cta" style={{ width: 'auto', padding: '0 24px' }}>
+          <button onClick={handleSearch} className="cta" style={{ width: 'auto', padding: '0 20px', flexShrink: 0 }}>
             بحث
           </button>
         </div>
 
         {searchResults.length > 0 && (
-          <div style={{ borderRadius: 'var(--radius-m)', border: '1px solid var(--line)', overflow: 'hidden' }}>
-            {searchResults.map((p, i) => (
-              <div key={p.barcode} style={{
-                padding: '12px 16px',
-                display: 'flex', alignItems: 'center', justifyContent: 'space-between',
-                borderBottom: i < searchResults.length - 1 ? '1px solid var(--line)' : 'none',
-              }}>
-                <div>
-                  <div style={{ fontSize: 14, fontWeight: 500 }}>{p.n}</div>
-                  <div className="mono" style={{ fontSize: 11, color: 'var(--ink-soft)', marginTop: 2 }}>
-                    {p.barcode}
+          <>
+            <div style={{ fontSize: 12, color: 'var(--ink-faint)', marginBottom: 10 }}>
+              {searchMeta.total} نتيجة · صفحة {searchMeta.page} من {searchMeta.pages}
+            </div>
+            <div style={{ borderRadius: 'var(--radius-m)', border: '1px solid var(--line)', overflow: 'hidden' }}>
+              {searchResults.map((p, i) => (
+                <div key={p.barcode} style={{
+                  padding: '12px 14px',
+                  display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '8px 12px',
+                  borderBottom: i < searchResults.length - 1 ? '1px solid var(--line)' : 'none',
+                }}>
+                  <div style={{ flex: '1 1 140px', minWidth: 0 }}>
+                    <div style={{ fontSize: 14, fontWeight: 500, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{p.n}</div>
+                    <div className="mono" style={{ fontSize: 11, color: 'var(--ink-soft)', marginTop: 2 }}>
+                      {p.barcode}
+                    </div>
                   </div>
+                  {editingBarcode === p.barcode ? (
+                    <div style={{ display: 'flex', gap: 6, alignItems: 'center', flexShrink: 0 }}>
+                      <input
+                        type="number"
+                        value={editPrice}
+                        onChange={e => setEditPrice(e.target.value)}
+                        style={{
+                          width: 70, padding: '6px 8px',
+                          border: '1px solid var(--line-strong)', borderRadius: 8,
+                          fontSize: 14, direction: 'ltr', textAlign: 'center',
+                        }}
+                        autoFocus
+                      />
+                      <button
+                        onClick={() => handleSavePrice(p.barcode)}
+                        style={{
+                          padding: '6px 12px', borderRadius: 8, border: 'none',
+                          background: 'var(--primary)', color: '#fff',
+                          fontSize: 13, fontWeight: 600, cursor: 'pointer',
+                        }}
+                      >
+                        حفظ
+                      </button>
+                      <button
+                        onClick={() => { setEditingBarcode(null); setEditPrice(''); }}
+                        style={{
+                          padding: '6px 12px', borderRadius: 8,
+                          border: '1px solid var(--line-strong)', background: 'none',
+                          fontSize: 13, cursor: 'pointer',
+                        }}
+                      >
+                        إلغاء
+                      </button>
+                    </div>
+                  ) : (
+                    <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexShrink: 0 }}>
+                      <span className="tnum" style={{ fontSize: 15, fontWeight: 600 }}>
+                        {p.p.toFixed(2)} ₪
+                      </span>
+                      <button
+                        onClick={() => { setEditingBarcode(p.barcode); setEditPrice(String(p.p)); }}
+                        style={{
+                          padding: '6px 12px', borderRadius: 8,
+                          border: '1px solid var(--line-strong)', background: 'none',
+                          fontSize: 13, cursor: 'pointer', color: 'var(--primary)',
+                          fontWeight: 500,
+                        }}
+                      >
+                        تعديل
+                      </button>
+                    </div>
+                  )}
                 </div>
-                {editingBarcode === p.barcode ? (
-                  <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
-                    <input
-                      type="number"
-                      value={editPrice}
-                      onChange={e => setEditPrice(e.target.value)}
-                      style={{
-                        width: 80, padding: '6px 10px',
-                        border: '1px solid var(--line-strong)', borderRadius: 8,
-                        fontSize: 14, direction: 'ltr', textAlign: 'center',
-                      }}
-                      autoFocus
-                    />
-                    <button
-                      onClick={() => handleSavePrice(p.barcode)}
-                      style={{
-                        padding: '6px 14px', borderRadius: 8, border: 'none',
-                        background: 'var(--primary)', color: '#fff',
-                        fontSize: 13, fontWeight: 600, cursor: 'pointer',
-                      }}
-                    >
-                      حفظ
-                    </button>
-                    <button
-                      onClick={() => { setEditingBarcode(null); setEditPrice(''); }}
-                      style={{
-                        padding: '6px 14px', borderRadius: 8,
-                        border: '1px solid var(--line-strong)', background: 'none',
-                        fontSize: 13, cursor: 'pointer',
-                      }}
-                    >
-                      إلغاء
-                    </button>
-                  </div>
-                ) : (
-                  <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
-                    <span className="tnum" style={{ fontSize: 16, fontWeight: 600 }}>
-                      {p.p.toFixed(2)} ₪
-                    </span>
-                    <button
-                      onClick={() => { setEditingBarcode(p.barcode); setEditPrice(String(p.p)); }}
-                      style={{
-                        padding: '6px 14px', borderRadius: 8,
-                        border: '1px solid var(--line-strong)', background: 'none',
-                        fontSize: 13, cursor: 'pointer', color: 'var(--primary)',
-                        fontWeight: 500,
-                      }}
-                    >
-                      تعديل
-                    </button>
-                  </div>
-                )}
+              ))}
+            </div>
+
+            {/* Pagination */}
+            {searchMeta.pages > 1 && (
+              <div style={{
+                display: 'flex', justifyContent: 'center', gap: 8, marginTop: 16,
+              }}>
+                <button
+                  onClick={() => doSearch(searchMeta.page - 1)}
+                  disabled={searchMeta.page <= 1}
+                  style={{
+                    padding: '8px 16px', borderRadius: 8,
+                    border: '1px solid var(--line-strong)', background: 'none',
+                    fontSize: 13, cursor: searchMeta.page <= 1 ? 'default' : 'pointer',
+                    opacity: searchMeta.page <= 1 ? 0.4 : 1,
+                  }}
+                >
+                  السابق
+                </button>
+                <button
+                  onClick={() => doSearch(searchMeta.page + 1)}
+                  disabled={searchMeta.page >= searchMeta.pages}
+                  style={{
+                    padding: '8px 16px', borderRadius: 8,
+                    border: '1px solid var(--line-strong)', background: 'none',
+                    fontSize: 13, cursor: searchMeta.page >= searchMeta.pages ? 'default' : 'pointer',
+                    opacity: searchMeta.page >= searchMeta.pages ? 0.4 : 1,
+                  }}
+                >
+                  التالي
+                </button>
               </div>
-            ))}
-          </div>
+            )}
+          </>
         )}
       </div>
     </div>

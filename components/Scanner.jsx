@@ -26,6 +26,7 @@ export default function Scanner({ onProductFound, scannedProduct, onDismiss, sal
   const [error, setError] = useState(null);
   const [notFound, setNotFound] = useState(null);
   const [loading, setLoading] = useState(false);
+  const [cameraReady, setCameraReady] = useState(false);
   const [debug, setDebug] = useState({
     state: 'init',
     fps: 0,
@@ -85,8 +86,10 @@ export default function Scanner({ onProductFound, scannedProduct, onDismiss, sal
       const track = stream.getVideoTracks()[0];
       try { await track.applyConstraints({ width: { ideal: 1920 }, height: { ideal: 1080 } }); } catch {}
       try { await track.applyConstraints({ advanced: [{ focusMode: 'continuous' }] }); } catch {}
+      await new Promise(r => setTimeout(r, 150));
 
       const settings = track.getSettings();
+      setCameraReady(true);
       updateDebug({
         state: 'scanning',
         resolution: `${settings.width || video.videoWidth}×${settings.height || video.videoHeight}`,
@@ -247,6 +250,12 @@ export default function Scanner({ onProductFound, scannedProduct, onDismiss, sal
           objectFit: 'cover',
         }}
       />
+      {!cameraReady && (
+        <div style={{
+          position: 'absolute', inset: 0,
+          background: '#000', zIndex: 1,
+        }} />
+      )}
 
       <div style={{
         position: 'absolute', top: `calc(16px + var(--safe-top))`, left: 16, right: 16,
@@ -262,9 +271,9 @@ export default function Scanner({ onProductFound, scannedProduct, onDismiss, sal
           <span style={{
             width: 6, height: 6, borderRadius: 3,
             background: error ? 'var(--warn)' : 'var(--primary)',
-            boxShadow: `0 0 8px ${error ? 'var(--warn)' : 'rgba(22,163,74,0.6)'}`,
+            boxShadow: `0 0 8px ${error ? 'var(--warn)' : 'rgba(120,166,61,0.6)'}`,
           }} />
-          <span>{error ? 'الكاميرا متوقفة' : 'ممر · يعمل'}</span>
+          <span>{error ? 'الكاميرا متوقفة' : 'بيت المونة · يعمل'}</span>
         </div>
         <GlassPill><BoltIcon /></GlassPill>
       </div>
@@ -380,8 +389,6 @@ function LoadingOverlay() {
 }
 
 function BarcodeOverlay() {
-  const w = 260;
-  const h = 160;
   const corner = {
     position: 'absolute', width: 24, height: 24,
     borderColor: 'var(--primary)', borderStyle: 'solid',
@@ -390,7 +397,7 @@ function BarcodeOverlay() {
   return (
     <div style={{
       position: 'absolute', left: '50%', top: '26%',
-      width: w, height: h,
+      width: 'min(260px, 75vw)', height: 160,
       transform: 'translateX(-50%)',
       zIndex: 3,
     }}>
